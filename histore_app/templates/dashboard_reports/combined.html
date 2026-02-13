@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block title %}Combined Report{% endblock %}
+{% block page_title %}Combined Dashboard Report{% endblock %}
+{% block page_subtitle %}{{ start_date }} to {{ end_date }}{% endblock %}
+{% block content %}
+<div style="margin-bottom:20px;">
+    <a href="{{ url_for('dashboard_reports.index') }}" class="btn btn-secondary">← Back</a>
+</div>
+
+<div class="card">
+    <div class="card-header">Store Reports</div>
+    <table class="data-table">
+        <thead><tr><th>Date</th><th>Total IN</th><th>Total OUT</th><th>Short/Over</th></tr></thead>
+        <tbody>
+            {% for r in store %}
+            <tr>
+                <td>{{ r['report_date'] }}</td>
+                <td>{{ r['total_in']|currency }}</td>
+                <td>{{ r['total_out']|currency }}</td>
+                <td style="color: {{ '#10b981' if r['short_over'] >= 0 else '#ef4444' }}">{{ r['short_over']|currency }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="card">
+    <div class="card-header">Deli Reports</div>
+    <table class="data-table">
+        <thead><tr><th>Date</th><th>Total IN</th><th>Total OUT</th><th>Short/Over</th></tr></thead>
+        <tbody>
+            {% for r in deli %}
+            <tr>
+                <td>{{ r['report_date'] }}</td>
+                <td>{{ r['total_in']|currency }}</td>
+                <td>{{ r['total_out']|currency }}</td>
+                <td style="color: {{ '#10b981' if r['short_over'] >= 0 else '#ef4444' }}">{{ r['short_over']|currency }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="card">
+    <div class="card-header">Check Cashing</div>
+    <table class="data-table">
+        <thead><tr><th>Date</th><th>Checks Cashed</th><th>Fees Collected</th></tr></thead>
+        <tbody>
+            {% for r in checks %}
+            <tr>
+                <td>{{ r['report_date'] }}</td>
+                <td>{{ r['checks_cashed']|currency }}</td>
+                <td>{{ r['fees_collected']|currency }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

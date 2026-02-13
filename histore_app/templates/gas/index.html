@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}Gas{% endblock %}
+{% block page_title %}Gas / Fuel{% endblock %}
+{% block page_subtitle %}Fuel prices and sales{% endblock %}
+{% block content %}
+<a href="{{ url_for('gas.add_sale') }}" class="btn btn-primary" style="margin-bottom:15px;">+ Add Fuel Sale</a>
+<div class="card"><div class="card-header">Current Fuel Prices</div>
+  <table class="data-table"><thead><tr><th>Fuel Type</th><th>Current Price</th><th>Update Price</th></tr></thead>
+  <tbody>{% for ft in fuel_types %}<tr>
+    <td>{{ ft['name'] }}</td><td>${{ "%.3f"|format(ft['current_price']) }}/gal</td>
+    <td><form method="POST" action="{{ url_for('gas.update_price', id=ft['id']) }}" style="display:flex;gap:5px;">
+      <input type="number" step="0.001" name="price" value="{{ ft['current_price'] }}" class="form-control" style="width:120px;">
+      <button class="btn btn-sm btn-primary">Update</button></form></td>
+  </tr>{% endfor %}</tbody></table></div>
+{% if today_sales %}
+<div class="card"><div class="card-header">Today's Fuel Sales</div>
+  <table class="data-table"><thead><tr><th>Fuel Type</th><th>Gallons</th><th>Price/Gal</th><th>Total</th></tr></thead>
+  <tbody>{% for s in today_sales %}<tr>
+    <td>{{ s['fuel_name'] }}</td><td>{{ "%.3f"|format(s['gallons_sold']) }}</td>
+    <td>${{ "%.3f"|format(s['price_per_gallon']) }}</td><td>{{ s['total_amount']|currency }}</td>
+  </tr>{% endfor %}</tbody></table></div>
+{% endif %}
+{% endblock %}

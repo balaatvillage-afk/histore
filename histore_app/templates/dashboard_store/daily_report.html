@@ -1,0 +1,328 @@
+{% extends 'base.html' %}
+{% block title %}Daily Report{% endblock %}
+{% block page_title %}Enter daily report for {{ report_date }}{% endblock %}
+{% block content %}
+<style>
+.report-container { max-width: 1200px; margin: 0 auto; }
+.report-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.report-section { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+.section-title { font-size: 16px; font-weight: 600; margin-bottom: 15px; color: #1e293b; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; }
+.field-row { display: grid; grid-template-columns: 2fr 80px 100px 30px; gap: 8px; align-items: center; margin-bottom: 8px; }
+.field-label { font-size: 14px; color: #475569; }
+.field-input { padding: 8px; border: 1px solid #e2e8f0; border-radius: 4px; text-align: right; }
+.field-value { padding: 8px; background: #f1f5f9; border-radius: 4px; text-align: right; font-weight: 600; color: #2563eb; font-size: 14px; }
+.calc-icon { width: 24px; height: 24px; background: #3b82f6; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; }
+.totals-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #1e293b; color: white; padding: 15px 20px; display: flex; justify-content: space-around; z-index: 1000; box-shadow: 0 -2px 10px rgba(0,0,0,0.2); }
+.total-item { text-align: center; }
+.total-label { font-size: 12px; opacity: 0.8; margin-bottom: 4px; }
+.total-value { font-size: 24px; font-weight: bold; }
+.btn-save { position: fixed; bottom: 80px; right: 20px; z-index: 1001; padding: 15px 30px; font-size: 16px; }
+.nav-arrows { display: flex; gap: 10px; margin-bottom: 15px; }
+.nav-arrows button { padding: 8px 15px; }
+</style>
+
+<div class="report-container">
+    <div class="nav-arrows">
+        <a href="{{ url_for('dashboard_store.index') }}" class="btn btn-secondary">← Back to Calendar</a>
+        <button onclick="changeDate(-1)" class="btn btn-secondary">← Previous Day</button>
+        <button onclick="changeDate(1)" class="btn btn-secondary">Next Day →</button>
+    </div>
+
+    <form method="POST" id="reportForm">
+        <div class="report-grid">
+            <!-- Left Column -->
+            <div>
+                <div class="report-section">
+                    <div class="section-title">Merchandise Sales</div>
+                    <div class="field-row">
+                        <div class="field-label">Grocery-Tax</div>
+                        <input type="text" class="field-input plus-sign">
+                        <input type="number" step="0.01" name="grocery_tax" class="field-input calc-field" value="{{ report['grocery_tax'] if report else '' }}">
+                        <div class="calc-icon">🔍</div>
+                    </div>
+                    <div class="field-row">
+                        <div class="field-label">Grocery-NonTax</div>
+                        <input type="text" class="field-input plus-sign">
+                        <input type="number" step="0.01" name="grocery_nontax" class="field-input calc-field" value="{{ report['grocery_nontax'] if report else '' }}">
+                        <div class="calc-icon">🔍</div>
+                    </div>
+                    <div class="field-row">
+                        <div class="field-label">CIGARETTE</div>
+                        <input type="text" class="field-input plus-sign">
+                        <input type="number" step="0.01" name="cigarette" class="field-input calc-field" value="{{ report['cigarette'] if report else '' }}">
+                        <div class="calc-icon">🔍</div>
+                    </div>
+                    <div class="field-row">
+                        <div class="field-label">TOBACCO</div>
+                        <input type="text" class="field-input plus-sign">
+                        <input type="number" step="0.01" name="tobacco" class="field-input calc-field" value="{{ report['tobacco'] if report else '' }}">
+                        <div class="calc-icon">🔍</div>
+                    </div>
+                    <div class="field-row">
+                        <div class="field-label">BEER</div>
+                        <input type="text" class="field-input plus-sign">
+                        <input type="number" step="0.01" name="beer" class="field-input calc-field" value="{{ report['beer'] if report else '' }}">
+                        <div class="calc-icon">🔍</div>
+                    </div>
+                    <div class="field-row">
+                        <div class="field-label">WINE</div>
+                        <input type="text" class="field-input plus-sign">
+                        <input type="number" step="0.01" name="wine" class="field-input calc-field" value="{{ report['wine'] if report else '' }}">
+                        <div class="calc-icon">🔍</div>
+                    </div>
+                    <div class="field-row">
+                        <div class="field-label">SODA</div>
+                        <input type="text" class="field-input plus-sign">
+                        <input type="number" step="0.01" name="soda" class="field-input calc-field" value="{{ report['soda'] if report else '' }}">
+                        <div class="calc-icon">🔍</div>
+                    </div>
+                    <div class="field-row">
+                        <div class="field-label">Candy</div>
+                        <input type="text" class="field-input plus-sign">
+                        <input type="number" step="0.01" name="candy" class="field-input calc-field" value="{{ report['candy'] if report else '' }}">
+                        <div class="calc-icon">🔍</div>
+                    </div>
+                    <div class="field-row">
+                        <div class="field-label">Chip</div>
+                        <input type="text" class="field-input plus-sign">
+                        <input type="number" step="0.01" name="chip" class="field-input calc-field" value="{{ report['chip'] if report else '' }}">
+                        <div class="calc-icon">🔍</div>
+                    </div>
+                    <div class="field-row">
+                        <div class="field-label">Novelty</div>
+                        <input type="text" class="field-input plus-sign">
+                        <input type="number" step="0.01" name="novelty" class="field-input calc-field" value="{{ report['novelty'] if report else '' }}">
+                        <div class="calc-icon">🔍</div>
+                    </div>
+                    <div class="field-row" style="border-top: 2px solid #e2e8f0; margin-top: 10px; padding-top: 10px;">
+                        <div class="field-label"><strong>Total Grocery:</strong></div>
+                        <div></div>
+                        <div class="field-value" id="total-grocery">$0.00</div>
+                        <div></div>
+                    </div>
+                </div>
+
+                <div class="report-section">
+                    <div class="section-title">Sales Tax</div>
+                    <div class="field-row">
+                        <div class="field-label">Sales Tax:</div>
+                        <input type="text" class="field-input plus-sign">
+                        <input type="number" step="0.01" name="sales_tax" class="field-input calc-field" value="{{ report['sales_tax'] if report else '' }}">
+                        <div class="calc-icon">⚙️</div>
+                    </div>
+                </div>
+
+                <div class="report-section">
+                    <div class="section-title">Fuel Sold (Gallons)</div>
+                    <div class="field-row">
+                        <div class="field-label">Regular Volume:</div>
+                        <div class="field-input">#</div>
+                        <input type="number" step="0.001" name="regular_volume" class="field-input calc-field" value="{{ report['regular_volume'] if report else '' }}">
+                        <div></div>
+                    </div>
+                    <div class="field-row">
+                        <div class="field-label">Plus Volume:</div>
+                        <div class="field-input">#</div>
+                        <input type="number" step="0.001" name="plus_volume" class="field-input calc-field" value="{{ report['plus_volume'] if report else '' }}">
+                        <div></div>
+                    </div>
+                    <div class="field-row">
+                        <div class="field-label">Super Volume:</div>
+                        <div class="field-input">#</div>
+                        <input type="number" step="0.001" name="super_volume" class="field-input calc-field" value="{{ report['super_volume'] if report else '' }}">
+                        <div></div>
+                    </div>
+                    <div class="field-row" style="border-top: 2px solid #e2e8f0; margin-top: 10px; padding-top: 10px;">
+                        <div class="field-label"><strong>Total Gas Volume:</strong></div>
+                        <div class="field-input">#</div>
+                        <div class="field-value" id="total-gas-volume">0</div>
+                        <div></div>
+                    </div>
+                </div>
+
+                <div class="report-section">
+                    <div class="section-title">Fuel Sold (Amount)</div>
+                    <div class="field-row">
+                        <div class="field-label">Regular Amt Sold:</div>
+                        <div class="field-input">$</div>
+                        <input type="number" step="0.01" name="regular_amount" class="field-input calc-field" value="{{ report['regular_amount'] if report else '' }}">
+                        <div></div>
+                    </div>
+                    <div class="field-row">
+                        <div class="field-label">Plus Amt Sold:</div>
+                        <div class="field-input">$</div>
+                        <input type="number" step="0.01" name="plus_amount" class="field-input calc-field" value="{{ report['plus_amount'] if report else '' }}">
+                        <div></div>
+                    </div>
+                    <div class="field-row">
+                        <div class="field-label">Super Amt Sold:</div>
+                        <div class="field-input">$</div>
+                        <input type="number" step="0.01" name="super_amount" class="field-input calc-field" value="{{ report['super_amount'] if report else '' }}">
+                        <div></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column -->
+            <div>
+                <div class="report-section">
+                    <div class="section-title">Bank Deposits</div>
+                    <div class="field-row">
+                        <div class="field-label">Total deposits:</div>
+                        <div class="field-input">- $</div>
+                        <input type="number" step="0.01" name="bank_deposits" class="field-input calc-field" value="{{ report['bank_deposits'] if report else '' }}">
+                        <div class="calc-icon">✓</div>
+                    </div>
+                </div>
+
+                <div class="report-section">
+                    <div class="section-title">Loaded in ATM</div>
+                    <div class="field-row">
+                        <div class="field-label">Put in ATM:</div>
+                        <div class="field-input">- $</div>
+                        <input type="number" step="0.01" name="atm_loaded" class="field-input calc-field" value="{{ report['atm_loaded'] if report else '' }}">
+                        <div></div>
+                    </div>
+                </div>
+
+                <div class="report-section">
+                    <div class="section-title">Cash Purchases</div>
+                    <div class="field-row">
+                        <div class="field-label">Cash Purchases:</div>
+                        <div class="field-input">- $</div>
+                        <input type="number" step="0.01" name="cash_purchases" class="field-input calc-field" value="{{ report['cash_purchases'] if report else '' }}">
+                        <div class="calc-icon">✓</div>
+                    </div>
+                    <div class="field-row">
+                        <div class="field-label">Pending invoices:</div>
+                        <div class="field-input">- $</div>
+                        <input type="number" step="0.01" name="pending_invoices" class="field-input calc-field" value="{{ report['pending_invoices'] if report else '' }}">
+                        <div class="calc-icon">✓</div>
+                    </div>
+                </div>
+
+                <div class="report-section">
+                    <div class="section-title">Credit Card (Credited in Jobber Invoice)</div>
+                    <div class="field-row">
+                        <div class="field-label">Credit card batch:</div>
+                        <div class="field-input">- $</div>
+                        <input type="number" step="0.01" name="credit_card_jobber" class="field-input calc-field" value="{{ report['credit_card_jobber'] if report else '' }}">
+                        <div class="calc-icon">✓</div>
+                    </div>
+                </div>
+
+                <div class="report-section">
+                    <div class="section-title">Credit Card 2 (Credited in Bank)</div>
+                    <div class="field-row">
+                        <div class="field-label">Credit card 2 batch:</div>
+                        <div class="field-input">- $</div>
+                        <input type="number" step="0.01" name="credit_card_bank" class="field-input calc-field" value="{{ report['credit_card_bank'] if report else '' }}">
+                        <div class="calc-icon">✓</div>
+                    </div>
+                </div>
+
+                <div class="report-section">
+                    <div class="section-title">Food Stamp Reading</div>
+                    <div class="field-row">
+                        <div class="field-label">EBT/Foodstamp:</div>
+                        <div class="field-input">- $</div>
+                        <input type="number" step="0.01" name="ebt_foodstamp" class="field-input calc-field" value="{{ report['ebt_foodstamp'] if report else '' }}">
+                        <div></div>
+                    </div>
+                </div>
+
+                <div class="report-section">
+                    <div class="section-title">Other Money Paid</div>
+                    <div class="field-row">
+                        <div class="field-label">Cust account sales:</div>
+                        <div class="field-input">- $</div>
+                        <input type="number" step="0.01" name="customer_account" class="field-input calc-field" value="{{ report['customer_account'] if report else '' }}">
+                        <div class="calc-icon">✓</div>
+                    </div>
+                    <div class="field-row">
+                        <div class="field-label">Cash Expenses:</div>
+                        <div class="field-input">- $</div>
+                        <input type="number" step="0.01" name="cash_expenses" class="field-input calc-field" value="{{ report['cash_expenses'] if report else '' }}">
+                        <div class="calc-icon">✓</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-success btn-save">💾 Save Report</button>
+    </form>
+</div>
+
+<div class="totals-bar">
+    <div class="total-item">
+        <div class="total-label">ZReading</div>
+        <div class="total-value" id="zreading">2052</div>
+    </div>
+    <div class="total-item">
+        <div class="total-label">Total in</div>
+        <div class="total-value" style="color: #10b981;" id="total-in">$0.00</div>
+    </div>
+    <div class="total-item">
+        <div class="total-label">Total out</div>
+        <div class="total-value" style="color: #ef4444;" id="total-out">$0.00</div>
+    </div>
+    <div class="total-item">
+        <div class="total-label">Short over</div>
+        <div class="total-value" id="short-over">$0.00</div>
+    </div>
+</div>
+
+<script>
+function calculateTotals() {
+    const getVal = (name) => parseFloat(document.querySelector(`[name="${name}"]`)?.value || 0);
+    
+    // Merchandise totals
+    const grocery = getVal('grocery_tax') + getVal('grocery_nontax') + getVal('cigarette') + 
+                   getVal('tobacco') + getVal('beer') + getVal('wine') + getVal('soda') + 
+                   getVal('candy') + getVal('chip') + getVal('novelty');
+    document.getElementById('total-grocery').textContent = '$' + grocery.toFixed(2);
+    
+    // Gas volume
+    const gasVol = getVal('regular_volume') + getVal('plus_volume') + getVal('super_volume');
+    document.getElementById('total-gas-volume').textContent = gasVol.toFixed(0);
+    
+    // Gas amount
+    const gasAmt = getVal('regular_amount') + getVal('plus_amount') + getVal('super_amount');
+    
+    // Total IN
+    const totalIn = grocery + getVal('sales_tax') + gasAmt;
+    document.getElementById('total-in').textContent = '$' + totalIn.toFixed(2);
+    
+    // Total OUT
+    const totalOut = getVal('bank_deposits') + getVal('atm_loaded') + getVal('cash_purchases') +
+                    getVal('pending_invoices') + getVal('credit_card_jobber') + getVal('credit_card_bank') +
+                    getVal('ebt_foodstamp') + getVal('customer_account') + getVal('cash_expenses');
+    document.getElementById('total-out').textContent = '$' + totalOut.toFixed(2);
+    
+    // Short/Over
+    const shortOver = totalIn - totalOut;
+    const shortOverEl = document.getElementById('short-over');
+    shortOverEl.textContent = '$' + shortOver.toFixed(2);
+    shortOverEl.style.color = shortOver >= 0 ? '#10b981' : '#ef4444';
+}
+
+document.querySelectorAll('.calc-field').forEach(el => {
+    el.addEventListener('input', calculateTotals);
+});
+
+// Initialize + signs
+document.querySelectorAll('.plus-sign').forEach(el => el.value = '+ $');
+
+// Calculate on page load
+calculateTotals();
+
+function changeDate(days) {
+    const currentDate = new Date('{{ report_date }}');
+    currentDate.setDate(currentDate.getDate() + days);
+    const newDate = currentDate.toISOString().split('T')[0];
+    window.location.href = '{{ url_for('dashboard_store.daily_report', report_date='DATEHERE') }}'.replace('DATEHERE', newDate);
+}
+</script>
+
+<style>body { padding-bottom: 120px; }</style>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}QuickBooks Integration{% endblock %}
+{% block page_title %}QuickBooks Integration{% endblock %}
+{% block page_subtitle %}Export data to QuickBooks{% endblock %}
+{% block content %}
+<div class="card" style="max-width:900px;margin:0 auto;">
+    <div class="card-header">QuickBooks Export</div>
+    <div style="padding:30px;">
+        <div style="background:#fef3c7;border:1px solid #fbbf24;padding:15px;border-radius:6px;margin-bottom:20px;">
+            <p style="margin:0;color:#92400e;"><strong>⚠️ Coming Soon</strong> — QuickBooks integration is currently in development. You'll be able to export daily reports directly to QuickBooks Online.</p>
+        </div>
+
+        <h3 style="font-size:18px;margin-bottom:15px;">Features (Coming Soon)</h3>
+        <ul style="line-height:2;">
+            <li>One-click export of daily reports</li>
+            <li>Automatic journal entry creation</li>
+            <li>Bank reconciliation support</li>
+            <li>Sales tax tracking integration</li>
+            <li>Scheduled automatic exports</li>
+        </ul>
+
+        <h3 style="font-size:18px;margin:30px 0 15px;">Recent Store Reports</h3>
+        {% if recent_exports %}
+        <table class="data-table">
+            <thead><tr><th>Date</th><th>Total IN</th><th>Total OUT</th><th>Action</th></tr></thead>
+            <tbody>
+                {% for r in recent_exports %}
+                <tr>
+                    <td>{{ r['report_date'] }}</td>
+                    <td>{{ r['total_in']|currency }}</td>
+                    <td>{{ r['total_out']|currency }}</td>
+                    <td>
+                        <a href="{{ url_for('dashboard_quickbooks.export_to_quickbooks', report_date=r['report_date']) }}" class="btn btn-sm btn-secondary">
+                            Prepare Export
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p style="color:#64748b;">No reports available for export.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

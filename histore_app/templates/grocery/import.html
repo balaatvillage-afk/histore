@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}Import Items{% endblock %}
+{% block page_title %}Import Grocery Items{% endblock %}
+{% block content %}
+<div class="card" style="max-width:600px;">
+  <div class="card-header">Upload CSV File</div>
+  <div style="padding:20px;">
+    <p>CSV must have columns: <code>upc, description, department, cost, retail_price</code></p>
+    <form method="POST" enctype="multipart/form-data">
+      <div class="form-group"><label class="form-label">CSV File</label><input type="file" name="file" class="form-control" accept=".csv" required></div>
+      <button class="btn btn-primary">Import</button>
+      <a href="{{ url_for('grocery.index') }}" class="btn btn-secondary">Cancel</a>
+    </form></div></div>
+{% endblock %}

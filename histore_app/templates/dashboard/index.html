@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block page_subtitle %}Today's overview — {{ today }}{% endblock %}
+{% block content %}
+<div class="card-grid">
+  <div class="stat-card {{ 'danger' if is_closed else 'success' }}">
+    <div class="stat-label">Day Status</div>
+    <div class="stat-value">{{ '&#128274; Closed' if is_closed else '&#9989; Open' }}</div>
+  </div>
+  <div class="stat-card"><div class="stat-label">Total Sales</div><div class="stat-value">{{ total_sales|currency }}</div></div>
+  <div class="stat-card"><div class="stat-label">Grocery</div><div class="stat-value">{{ grocery_sales|currency }}</div></div>
+  <div class="stat-card"><div class="stat-label">Fuel</div><div class="stat-value">{{ fuel_sales|currency }}</div></div>
+  <div class="stat-card"><div class="stat-label">Lottery</div><div class="stat-value">{{ lottery_sales|currency }}</div></div>
+  <div class="stat-card {{ 'danger' if net_cash < 0 else 'success' }}">
+    <div class="stat-label">Net Cash</div><div class="stat-value">{{ net_cash|currency }}</div></div>
+  <div class="stat-card {{ 'warning' if low_stock > 0 else '' }}">
+    <div class="stat-label">Low Price Items</div><div class="stat-value">{{ low_stock }}</div></div>
+  <div class="stat-card"><div class="stat-label">Active Items</div><div class="stat-value">{{ total_items }}</div></div>
+</div>
+<div class="card"><div class="card-header">Quick Actions</div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;padding:15px;">
+    <a href="{{ url_for('basic_tasks.index') }}" class="btn btn-primary">&#9989; Basic Tasks</a>
+    <a href="{{ url_for('grocery.add') }}" class="btn btn-primary">&#10133; Add Item</a>
+    <a href="{{ url_for('gas.add_sale') }}" class="btn btn-primary">&#9981; Fuel Sale</a>
+    <a href="{{ url_for('day_closing.index') }}" class="btn btn-success">&#128274; Day Closing</a>
+    <a href="{{ url_for('reports.index') }}" class="btn btn-secondary">&#128200; Reports</a>
+  </div>
+</div>
+{% if recent_notes %}
+<div class="card"><div class="card-header">Recent Shift Notes</div>
+  <table class="data-table"><thead><tr><th>Date</th><th>Shift</th><th>Note</th><th>Author</th></tr></thead>
+  <tbody>{% for n in recent_notes %}<tr><td>{{ n['note_date'] }}</td><td>{{ n['shift'] or 'N/A' }}</td><td>{{ n['note'] }}</td><td>{{ n['author'] or 'Anonymous' }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+{% endif %}
+{% endblock %}

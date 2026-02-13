@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}Price Book{% endblock %}
+{% block page_title %}Price Book{% endblock %}
+{% block page_subtitle %}Update item prices quickly{% endblock %}
+{% block content %}
+<form method="GET" style="display:flex;gap:10px;margin-bottom:15px;">
+  <input type="text" name="search" value="{{ search }}" class="form-control" placeholder="Search by UPC or name..." style="max-width:300px;">
+  <button class="btn btn-primary">Search</button>
+  <a href="{{ url_for('price_book.index') }}" class="btn btn-secondary">Clear</a>
+</form>
+{% if items %}
+<div class="card"><div class="card-header">Items (showing up to 100)</div>
+  <table class="data-table"><thead><tr><th>UPC</th><th>Description</th><th>Dept</th><th>Cost</th><th>Retail</th><th>Margin</th><th>Update</th></tr></thead>
+  <tbody>{% for item in items %}<tr>
+    <td>{{ item['upc'] or '' }}</td><td>{{ item['description'] }}</td><td>{{ item['department'] or '' }}</td>
+    <td>{{ item['cost']|currency }}</td><td>{{ item['retail_price']|currency }}</td>
+    <td>{{ item['margin']|percentage }}</td>
+    <td><form method="POST" action="{{ url_for('price_book.update', id=item['id']) }}" style="display:flex;gap:4px;">
+      <input type="number" step="0.01" name="cost" value="{{ item['cost'] }}" class="form-control" style="width:80px;" placeholder="Cost">
+      <input type="number" step="0.01" name="retail_price" value="{{ item['retail_price'] }}" class="form-control" style="width:80px;" placeholder="Retail">
+      <button class="btn btn-sm btn-primary">Save</button></form></td>
+  </tr>{% endfor %}</tbody></table></div>
+{% else %}<p style="color:#64748b;">Search for an item to update its price.</p>{% endif %}
+{% endblock %}

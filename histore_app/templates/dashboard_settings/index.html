@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard Settings{% endblock %}
+{% block page_title %}Dashboard Settings{% endblock %}
+{% block page_subtitle %}Configure dashboard modules{% endblock %}
+{% block content %}
+<div class="card" style="max-width:700px;margin:0 auto;">
+    <div class="card-header">Module Settings</div>
+    <form method="POST" style="padding:30px;">
+        <div class="form-group">
+            <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
+                <input type="checkbox" name="store_enabled" value="on" {{ 'checked' if settings.get('store_enabled') == 'on' }} style="width:20px;height:20px;">
+                <span><strong>Store Dashboard</strong> — Enable store daily reports and calendar view</span>
+            </label>
+        </div>
+
+        <div class="form-group">
+            <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
+                <input type="checkbox" name="deli_enabled" value="on" {{ 'checked' if settings.get('deli_enabled') == 'on' }} style="width:20px;height:20px;">
+                <span><strong>Deli Dashboard</strong> — Enable deli daily reports and tracking</span>
+            </label>
+        </div>
+
+        <div class="form-group">
+            <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
+                <input type="checkbox" name="check_cashing_enabled" value="on" {{ 'checked' if settings.get('check_cashing_enabled') == 'on' }} style="width:20px;height:20px;">
+                <span><strong>Check Cashing</strong> — Enable check cashing tracking module</span>
+            </label>
+        </div>
+
+        <div class="form-group">
+            <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
+                <input type="checkbox" name="quickbooks_enabled" value="on" {{ 'checked' if settings.get('quickbooks_enabled') == 'on' }} style="width:20px;height:20px;">
+                <span><strong>QuickBooks Integration</strong> — Enable QuickBooks export features</span>
+            </label>
+        </div>
+
+        <div style="background:#f8fafc;padding:15px;border-radius:6px;margin-top:20px;">
+            <p style="font-size:14px;color:#64748b;margin:0;"><strong>Note:</strong> Disabling modules will hide them from navigation but won't delete historical data.</p>
+        </div>
+
+        <div style="margin-top:30px;">
+            <button type="submit" class="btn btn-primary">Save Settings</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

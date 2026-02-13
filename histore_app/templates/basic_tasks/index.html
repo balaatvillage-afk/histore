@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% block title %}Basic Tasks{% endblock %}
+{% block page_title %}Basic Tasks{% endblock %}
+{% block page_subtitle %}Cash in/out, paid outs, shift notes{% endblock %}
+{% block content %}
+<div class="card-grid">
+  <div class="stat-card success"><div class="stat-label">Cash In</div><div class="stat-value">{{ total_in|currency }}</div></div>
+  <div class="stat-card danger"><div class="stat-label">Cash Out</div><div class="stat-value">{{ total_out|currency }}</div></div>
+  <div class="stat-card"><div class="stat-label">Net</div><div class="stat-value">{{ (total_in - total_out)|currency }}</div></div>
+</div>
+<div class="card"><div class="card-header">Cash In</div>
+  <form method="POST" action="{{ url_for('basic_tasks.cash_in') }}">
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Amount ($)</label><input type="number" step="0.01" min="0" name="amount" class="form-control" required></div>
+      <div class="form-group"><label class="form-label">Description</label><input type="text" name="description" class="form-control"></div>
+    </div><button class="btn btn-success">+ Record Cash In</button>
+  </form></div>
+<div class="card"><div class="card-header">Cash Out</div>
+  <form method="POST" action="{{ url_for('basic_tasks.cash_out') }}">
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Amount ($)</label><input type="number" step="0.01" min="0" name="amount" class="form-control" required></div>
+      <div class="form-group"><label class="form-label">Description</label><input type="text" name="description" class="form-control"></div>
+    </div><button class="btn btn-danger">- Record Cash Out</button>
+  </form></div>
+<div class="card"><div class="card-header">Paid Out</div>
+  <form method="POST" action="{{ url_for('basic_tasks.paid_out') }}">
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Amount ($)</label><input type="number" step="0.01" min="0" name="amount" class="form-control" required></div>
+      <div class="form-group"><label class="form-label">Description</label><input type="text" name="description" class="form-control" required></div>
+      <div class="form-group"><label class="form-label">Category</label>
+        <select name="category" class="form-control"><option>Supplies</option><option>Maintenance</option><option>Utilities</option><option>Other</option></select>
+      </div>
+    </div><button class="btn btn-primary">Record Paid Out</button>
+  </form></div>
+<div class="card"><div class="card-header">Add Shift Note</div>
+  <form method="POST" action="{{ url_for('basic_tasks.add_note') }}">
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Shift</label>
+        <select name="shift" class="form-control"><option>Morning</option><option>Afternoon</option><option>Evening</option><option>Night</option></select></div>
+      <div class="form-group"><label class="form-label">Author</label><input type="text" name="author" class="form-control"></div>
+    </div>
+    <div class="form-group"><label class="form-label">Note</label><textarea name="note" class="form-control" rows="3" required></textarea></div>
+    <button class="btn btn-primary">Add Note</button>
+  </form></div>
+{% if cash_transactions %}
+<div class="card"><div class="card-header">Today's Transactions</div>
+  <table class="data-table"><thead><tr><th>Type</th><th>Amount</th><th>Description</th><th>Time</th><th></th></tr></thead>
+  <tbody>{% for t in cash_transactions %}<tr>
+    <td>{% if t['transaction_type']=='cash_in' %}<span class="badge badge-success">Cash In</span>{% else %}<span class="badge badge-danger">Cash Out</span>{% endif %}</td>
+    <td>{{ t['amount']|currency }}</td><td>{{ t['description'] or '' }}</td><td>{{ t['created_at'][:16] if t['created_at'] else '' }}</td>
+    <td><form method="POST" action="{{ url_for('basic_tasks.del_txn', id=t['id']) }}"><button class="btn btn-sm btn-danger" onclick="return confirm('Delete?')">X</button></form></td>
+  </tr>{% endfor %}</tbody></table></div>
+{% endif %}
+{% if paid_outs %}
+<div class="card"><div class="card-header">Today's Paid Outs</div>
+  <table class="data-table"><thead><tr><th>Description</th><th>Category</th><th>Amount</th><th></th></tr></thead>
+  <tbody>{% for p in paid_outs %}<tr>
+    <td>{{ p['description'] }}</td><td>{{ p['category'] or '' }}</td><td>{{ p['amount']|currency }}</td>
+    <td><form method="POST" action="{{ url_for('basic_tasks.del_paidout', id=p['id']) }}"><button class="btn btn-sm btn-danger" onclick="return confirm('Delete?')">X</button></form></td>
+  </tr>{% endfor %}</tbody></table></div>
+{% endif %}
+{% if notes %}
+<div class="card"><div class="card-header">Today's Notes</div>
+  <table class="data-table"><thead><tr><th>Shift</th><th>Note</th><th>Author</th></tr></thead>
+  <tbody>{% for n in notes %}<tr><td>{{ n['shift'] or '' }}</td><td>{{ n['note'] }}</td><td>{{ n['author'] or 'Anonymous' }}</td></tr>{% endfor %}</tbody></table></div>
+{% endif %}
+{% endblock %}

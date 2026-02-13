@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}Lottery{% endblock %}
+{% block page_title %}Lottery{% endblock %}
+{% block page_subtitle %}Scratch tickets and online lottery{% endblock %}
+{% block content %}
+<div class="card"><div class="card-header">Open New Scratch Book</div>
+  <form method="POST" action="{{ url_for('lottery.open_book') }}" style="padding:15px;">
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Book Number *</label><input type="text" name="book_number" class="form-control" required></div>
+      <div class="form-group"><label class="form-label">Game Name</label><input type="text" name="game_name" class="form-control"></div>
+      <div class="form-group"><label class="form-label">Ticket Price ($)</label><input type="number" step="0.01" name="ticket_price" class="form-control" value="0"></div>
+      <div class="form-group"><label class="form-label">Opening Balance ($)</label><input type="number" step="0.01" name="opening_balance" class="form-control" value="0"></div>
+    </div>
+    <button class="btn btn-primary">Open Book</button>
+  </form></div>
+{% if open_books %}
+<div class="card"><div class="card-header">Open Books</div>
+  <table class="data-table"><thead><tr><th>Book #</th><th>Game</th><th>Ticket Price</th><th>Opening Balance</th><th>Close</th></tr></thead>
+  <tbody>{% for b in open_books %}<tr>
+    <td>{{ b['book_number'] }}</td><td>{{ b['game_name'] or '' }}</td>
+    <td>{{ b['ticket_price']|currency }}</td><td>{{ b['opening_balance']|currency }}</td>
+    <td><form method="POST" action="{{ url_for('lottery.close_book', id=b['id']) }}" style="display:flex;gap:5px;">
+      <input type="number" step="0.01" name="closing_balance" class="form-control" placeholder="Closing $" style="width:130px;" required>
+      <button class="btn btn-sm btn-success">Close</button></form></td>
+  </tr>{% endfor %}</tbody></table></div>
+{% endif %}
+<div class="card"><div class="card-header">Online Lottery — Today</div>
+  <form method="POST" action="{{ url_for('lottery.online') }}" style="padding:15px;">
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Sales ($)</label><input type="number" step="0.01" name="sales" class="form-control" value="{{ online_today['sales_amount'] if online_today else 0 }}"></div>
+      <div class="form-group"><label class="form-label">Payouts ($)</label><input type="number" step="0.01" name="payouts" class="form-control" value="{{ online_today['payouts'] if online_today else 0 }}"></div>
+    </div>
+    {% if online_today %}<p>Net: <strong>{{ online_today['net']|currency }}</strong></p>{% endif %}
+    <button class="btn btn-primary">Save Online Lottery</button>
+  </form></div>
+{% if closed_books %}
+<div class="card"><div class="card-header">Recently Closed Books</div>
+  <table class="data-table"><thead><tr><th>Book #</th><th>Game</th><th>Opening</th><th>Closing</th><th>Sales</th><th>Closed</th></tr></thead>
+  <tbody>{% for b in closed_books %}<tr>
+    <td>{{ b['book_number'] }}</td><td>{{ b['game_name'] or '' }}</td>
+    <td>{{ b['opening_balance']|currency }}</td><td>{{ b['closing_balance']|currency }}</td>
+    <td>{{ b['sales']|currency }}</td><td>{{ b['closed_date'] or '' }}</td>
+  </tr>{% endfor %}</tbody></table></div>
+{% endif %}
+{% endblock %}

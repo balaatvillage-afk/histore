@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard Reports{% endblock %}
+{% block page_title %}Dashboard Reports{% endblock %}
+{% block page_subtitle %}View combined reports across all dashboard modules{% endblock %}
+{% block content %}
+<div class="card" style="max-width:800px;margin:0 auto;">
+    <div class="card-header">Generate Combined Report</div>
+    <form method="GET" action="{{ url_for('dashboard_reports.combined') }}" style="padding:20px;">
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label">Start Date</label>
+                <input type="date" name="start" class="form-control" value="{{ default_start }}">
+            </div>
+            <div class="form-group">
+                <label class="form-label">End Date</label>
+                <input type="date" name="end" class="form-control" value="{{ default_end }}">
+            </div>
+        </div>
+        <button type="submit" class="btn btn-primary">View Combined Report</button>
+    </form>
+</div>
+
+<div class="card" style="max-width:800px;margin:30px auto 0;">
+    <div class="card-header">Quick Links</div>
+    <div style="padding:20px;">
+        <p>Access individual module calendars:</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <a href="{{ url_for('dashboard_store.index') }}" class="btn btn-secondary">Store Dashboard</a>
+            <a href="{{ url_for('dashboard_deli.index') }}" class="btn btn-secondary">Deli Dashboard</a>
+            <a href="{{ url_for('dashboard_check_cashing.index') }}" class="btn btn-secondary">Check Cashing</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

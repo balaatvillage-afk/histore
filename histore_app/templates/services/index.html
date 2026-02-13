@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block title %}Services{% endblock %}
+{% block page_title %}Services{% endblock %}
+{% block page_subtitle %}Money orders, ATM, check cashing{% endblock %}
+{% block content %}
+<div class="card"><div class="card-header">Record Service</div>
+  <form method="POST" action="{{ url_for('services.add') }}" style="padding:15px;">
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Service Type *</label>
+        <select name="service_type" class="form-control">
+          <option>Money Order</option><option>ATM Transaction</option><option>Check Cashing</option><option>Western Union</option><option>Other</option>
+        </select></div>
+      <div class="form-group"><label class="form-label">Amount ($) *</label><input type="number" step="0.01" min="0" name="amount" class="form-control" required></div>
+      <div class="form-group"><label class="form-label">Description</label><input type="text" name="description" class="form-control"></div>
+    </div>
+    <button class="btn btn-primary">Record Service</button>
+  </form></div>
+{% if today_services %}
+<div class="card"><div class="card-header">Today's Services</div>
+  <table class="data-table"><thead><tr><th>Type</th><th>Amount</th><th>Description</th><th></th></tr></thead>
+  <tbody>{% for s in today_services %}<tr>
+    <td>{{ s['service_type'] }}</td><td>{{ s['amount']|currency }}</td><td>{{ s['description'] or '' }}</td>
+    <td><form method="POST" action="{{ url_for('services.delete', id=s['id']) }}"><button class="btn btn-sm btn-danger" onclick="return confirm('Delete?')">X</button></form></td>
+  </tr>{% endfor %}</tbody></table></div>
+{% endif %}
+{% if totals %}
+<div class="card"><div class="card-header">Today's Totals by Type</div>
+  <table class="data-table"><thead><tr><th>Type</th><th>Total</th></tr></thead>
+  <tbody>{% for t in totals %}<tr><td>{{ t['service_type'] }}</td><td>{{ t['total']|currency }}</td></tr>{% endfor %}</tbody></table></div>
+{% endif %}
+{% endblock %}

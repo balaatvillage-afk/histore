@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}Sales Report{% endblock %}
+{% block page_title %}Sales Report{% endblock %}
+{% block page_subtitle %}{{ start_date }} to {{ end_date }}{% endblock %}
+{% block content %}
+<div class="stat-card success" style="max-width:300px;margin-bottom:15px;">
+  <div class="stat-label">Total Sales</div><div class="stat-value">{{ total|currency }}</div></div>
+<a href="{{ url_for('reports.export_sales', start=start_date, end=end_date) }}" class="btn btn-secondary" style="margin-bottom:15px;">Export CSV</a>
+<a href="{{ url_for('reports.index') }}" class="btn btn-secondary" style="margin-bottom:15px;margin-left:5px;">Back</a>
+{% if sales %}
+<div class="card"><div class="card-header">Daily Breakdown</div>
+  <table class="data-table"><thead><tr><th>Date</th><th>Grocery</th><th>Fuel</th><th>Lottery</th><th>Services</th><th>Total</th><th>Status</th></tr></thead>
+  <tbody>{% for s in sales %}<tr>
+    <td>{{ s['sale_date'] }}</td><td>{{ s['grocery_sales']|currency }}</td>
+    <td>{{ s['fuel_sales']|currency }}</td><td>{{ s['lottery_sales']|currency }}</td>
+    <td>{{ s['service_sales']|currency }}</td><td><strong>{{ s['total_sales']|currency }}</strong></td>
+    <td>{% if s['is_closed'] %}<span class="badge badge-success">Closed</span>{% else %}<span class="badge badge-warning">Open</span>{% endif %}</td>
+  </tr>{% endfor %}</tbody></table></div>
+{% else %}<p>No data for selected dates.</p>{% endif %}
+{% endblock %}

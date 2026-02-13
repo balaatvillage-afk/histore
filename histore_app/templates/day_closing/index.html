@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}Day Closing{% endblock %}
+{% block page_title %}Day Closing{% endblock %}
+{% block page_subtitle %}End-of-day reconciliation — {{ today }}{% endblock %}
+{% block content %}
+{% if closing %}
+<div class="alert alert-success">Day is CLOSED &nbsp;|&nbsp; Over/Short: <strong>{{ closing['over_short']|currency }}</strong> &nbsp;|&nbsp; Closed By: {{ closing['closed_by'] or 'N/A' }}</div>
+<form method="POST" action="{{ url_for('day_closing.reopen') }}"><button class="btn btn-warning">Reopen Day</button></form>
+{% else %}
+{% if tender_totals %}
+<div class="card"><div class="card-header">Today's Tender Totals</div>
+  <table class="data-table"><thead><tr><th>Tender Type</th><th>Total</th></tr></thead>
+  <tbody>{% for t in tender_totals %}<tr><td>{{ t['name'] }}</td><td>{{ t['total']|currency }}</td></tr>{% endfor %}</tbody></table></div>
+{% endif %}
+<div class="card"><div class="card-header">Close Day</div>
+  <form method="POST" action="{{ url_for('day_closing.close') }}">
+    <input type="hidden" name="system_cash" value="{{ system_cash }}">
+    <input type="hidden" name="total_sales" value="{{ sales['total_sales'] if sales else 0 }}">
+    <div class="form-group"><label class="form-label">System Cash (Cash tender total)</label>
+      <input type="text" class="form-control" value="{{ system_cash|currency }}" readonly></div>
+    <div class="form-group"><label class="form-label">Actual Cash Counted ($) *</label>
+      <input type="number" step="0.01" name="actual_cash" class="form-control" required placeholder="Enter your drawer count"></div>
+    <div class="form-group"><label class="form-label">Total Sales</label>
+      <input type="text" class="form-control" value="{{ (sales['total_sales'] if sales else 0)|currency }}" readonly></div>
+    <div class="form-group"><label class="form-label">Notes</label><textarea name="notes" class="form-control" rows="3"></textarea></div>
+    <div class="form-group"><label class="form-label">Closed By</label><input type="text" name="closed_by" class="form-control"></div>
+    <button class="btn btn-success">Close Day</button>
+  </form></div>
+{% endif %}
+{% endblock %}

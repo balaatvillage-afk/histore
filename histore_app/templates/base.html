@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}HiStore{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div class="app-container">
+  <aside class="sidebar">
+    <div class="sidebar-header"><h1>&#127978; HiStore</h1><p>Retail Management</p></div>
+    <nav class="sidebar-nav">
+      <div class="nav-section"><div class="nav-section-title">Main</div>
+        <a href="{{ url_for('dashboard.index') }}" class="nav-link">&#128202; Dashboard</a></div>
+      <div class="nav-section"><div class="nav-section-title">Daily Ops</div>
+        <a href="{{ url_for('basic_tasks.index') }}" class="nav-link">&#9989; Basic Tasks</a>
+        <a href="{{ url_for('day_closing.index') }}" class="nav-link">&#128274; Day Closing</a></div>
+      <div class="nav-section"><div class="nav-section-title">Dashboard</div>
+        <a href="{{ url_for('dashboard_store.index') }}" class="nav-link">&#127978; Store</a>
+        <a href="{{ url_for('dashboard_deli.index') }}" class="nav-link">&#127828; Deli</a>
+        <a href="{{ url_for('dashboard_check_cashing.index') }}" class="nav-link">&#128181; Check Cashing</a>
+        <a href="{{ url_for('dashboard_reports.index') }}" class="nav-link">&#128202; Dashboard Reports</a>
+        <a href="{{ url_for('dashboard_settings.index') }}" class="nav-link">&#9881; Dashboard Settings</a>
+        <a href="{{ url_for('dashboard_quickbooks.index') }}" class="nav-link">&#128188; QuickBooks</a></div>
+      <div class="nav-section"><div class="nav-section-title">Inventory</div>
+        <a href="{{ url_for('grocery.index') }}" class="nav-link">&#128722; Grocery</a>
+        <a href="{{ url_for('gas.index') }}" class="nav-link">&#9981; Gas</a>
+        <a href="{{ url_for('lottery.index') }}" class="nav-link">&#127921; Lottery</a>
+        <a href="{{ url_for('price_book.index') }}" class="nav-link">&#128214; Price Book</a></div>
+      <div class="nav-section"><div class="nav-section-title">Financial</div>
+        <a href="{{ url_for('tender_types.index') }}" class="nav-link">&#128179; Tender Types</a>
+        <a href="{{ url_for('bank.index') }}" class="nav-link">&#127968; Bank</a>
+        <a href="{{ url_for('services.index') }}" class="nav-link">&#128295; Services</a>
+        <a href="{{ url_for('other_entries.index') }}" class="nav-link">&#128221; Other Entries</a></div>
+      <div class="nav-section"><div class="nav-section-title">Analytics</div>
+        <a href="{{ url_for('reports.index') }}" class="nav-link">&#128200; Reports</a>
+        <a href="{{ url_for('scan_data.index') }}" class="nav-link">&#128225; Scan Data</a></div>
+      <div class="nav-section"><div class="nav-section-title">Management</div>
+        <a href="{{ url_for('payroll.index') }}" class="nav-link">&#128101; Payroll</a>
+        <a href="{{ url_for('settings.index') }}" class="nav-link">&#9881; Settings</a></div>
+    </nav>
+  </aside>
+  <main class="main-content">
+    <div class="top-bar">
+      <div><h2 class="page-title">{% block page_title %}{% endblock %}</h2>
+           <p class="page-subtitle">{% block page_subtitle %}{% endblock %}</p></div>
+      <div class="text-muted">{% if now %}{{ now.strftime('%A, %B %d, %Y') }}{% endif %}</div>
+    </div>
+    <div class="content-area">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}{% for cat,msg in messages %}
+          <div class="alert alert-{{ cat }}">{{ msg }}</div>
+        {% endfor %}{% endif %}
+      {% endwith %}
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+</div>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
